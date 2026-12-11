@@ -1,5 +1,4 @@
 openai
-google-genai
 sqlalchemy
 psycopg2-binary
 python-dotenv

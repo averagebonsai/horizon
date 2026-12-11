@@ -7,7 +7,7 @@ A modular full-stack application that automates the creation and delivery of a p
 - **Frontend:** Next.js (App Router), TypeScript, React. Provides a simple subscription interface.
 - **Backend:** Python 3.12. Handles the newsletter pipeline (Scrape -> Summarize -> Analyze -> DB -> Email).
 - **Database:** Neon (PostgreSQL). Stores subscribers and historical newsletters.
-- **LLMs:** Multi-step chain using GPT-4o (summarization) and Gemini 1.5 Pro / GPT-4o (philosophical analysis).
+- **LLM:** Meta Model API using Muse Spark 1.3 Contributor for newsletter generation (`MODEL_API_KEY`).
 - **External APIs:** 
     - **TinyFish:** News scraping (CNA, AP, CNN, Al Jazeera).
     - **Resend:** Email delivery.

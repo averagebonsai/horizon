@@ -136,7 +136,7 @@ def cache_and_persist_articles(articles: Sequence[Any]) -> None:
 
 
 def cache_and_persist_commentary(commentary: Commentary) -> int:
-    """Write the completed Gemini newsletter to Redis first, then Neon."""
+    """Write the completed model-generated newsletter to Redis first, then Neon."""
     client = _redis_client()
     ttl = _ttl("COMMENTARY_CACHE_TTL_SECONDS", 7 * 24 * 60 * 60)
     try:

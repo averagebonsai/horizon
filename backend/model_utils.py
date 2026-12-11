@@ -1,7 +1,6 @@
 import os 
 from sqlalchemy import create_engine
 from openai import OpenAI
-from google import genai
 import resend
 
 # Only load .env if we are not in a CI environment to prevent overriding GitHub Secrets
@@ -29,22 +28,15 @@ def get_neon_client():
         print(f"Error getting database engine: {e}")
         return None 
 
-def get_openai_client(): 
-    try: 
-        openai_api_key = os.getenv("OPENAI_API_KEY")
-        client = OpenAI(api_key=openai_api_key)
-        return client
-    except Exception as e: 
-        print(f"Error getting openai client: {e}")
-        return None
-
-def get_gemini_client(): 
-    try: 
-        gemini_api_key = os.getenv("GEMINI_API_KEY")
-        client = genai.Client(api_key=gemini_api_key)
-        return client 
-    except Exception as e: 
-        print(f"Error getting gemini client: {e}")
+def get_model_client():
+    """Create a client for Meta Model API (OpenAI-compatible)."""
+    try:
+        model_api_key = os.getenv("MODEL_API_KEY")
+        if not model_api_key:
+            raise ValueError("MODEL_API_KEY is not set or is empty.")
+        return OpenAI(api_key=model_api_key, base_url="https://api.meta.ai/v1")
+    except Exception as e:
+        print(f"Error getting Meta Model API client: {e}")
         return None
 
 def get_resend_client():

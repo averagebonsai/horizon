@@ -3,7 +3,7 @@
 A newsletter blending current affairs with history and political philosophy. 
 
 ## Description
-Horizon is a modular application that automates the creation and delivery of a philosophical newsletter. It scrapes news articles, summarizes them, and provides philosophical analysis using advanced LLMs (GPT-4o and Gemini 1.5 Pro).
+Horizon is a modular application that automates the creation and delivery of a philosophical newsletter. It scrapes news articles, summarizes them, and provides philosophical analysis using Meta Model API (Muse Spark 1.3 Contributor).
 
 ## Core Features
 - **Automated Newsletter Pipeline:** Scrapes news from sources like CNA, AP, CNN, and Al Jazeera.

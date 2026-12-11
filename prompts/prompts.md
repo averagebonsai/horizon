@@ -8,9 +8,9 @@ Build a modular Python application that scrapes 5 news articles and 2 opinion pi
 -- newsletters (id SERIAL, newsletter_date DATE, title TEXT, content TEXT)
 - Scraping: TinyFish API (Targets: CNA, AP, CNN, Al Jazeera)
 - LLMs (Two-Step Chain): 
--- GPT-4o: Summarise each article 
+-- Muse Spark 1.3 Contributor: Summarise each article
 
-[Gemini 1.5 Pro / GPT-4o] (Two-step chain: 1. Summarize, 2. Philosophical analysis)
+[Muse Spark 1.3 Contributor] (Two-step chain: 1. Summarize, 2. Philosophical analysis)
 - Email: Resend API
 
 ### 2. Implementation Requirements (The "Levers")

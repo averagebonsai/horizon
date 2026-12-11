@@ -15,4 +15,4 @@ This website is my attempt at building a crystal ball to see the future. I hope 
 (4) The article gets published on philonewsletter.xyz. 
 (5) [in-progress] The article gets sent to a mailing list via Resend. 
 
-Tech Stack: TinyFish, ChatGPT, Gemini, Next.js, React, Neon (Postgres), Resend
+Tech Stack: TinyFish, Meta Model API (Muse Spark 1.3 Contributor), Next.js, React, Neon (Postgres), Resend

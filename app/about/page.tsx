@@ -43,7 +43,7 @@ export default function AboutPage() {
           </p>
 
           <p>
-            Note: None of these articles are written by me. I used TinyFish to scrape the articles, and ChatGPT/Gemini
+            Note: None of these articles are written by me. I used TinyFish to scrape the articles, and Muse Spark
             to generate the summaries and expert opinions. 
           </p>
 

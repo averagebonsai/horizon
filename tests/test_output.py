@@ -3,16 +3,16 @@ from datetime import date
 import backend.output as output
 
 
-def test_summariser_generates_combined_newsletter_with_one_gemini_call(mocker):
+def test_summariser_generates_combined_newsletter_with_one_muse_call(mocker):
     fake_client = mocker.Mock()
-    fake_response = mocker.Mock(text="NEWSLETTER TITLE: A title\n\nCombined newsletter")
-    fake_client.models.generate_content.return_value = fake_response
-    mocker.patch("backend.output.get_gemini_client", return_value=fake_client)
+    fake_response = mocker.Mock(output_text="NEWSLETTER TITLE: A title\n\nCombined newsletter")
+    fake_client.responses.create.return_value = fake_response
+    mocker.patch("backend.output.get_model_client", return_value=fake_client)
 
     result = output.summariser("raw articles")
 
     assert result == "NEWSLETTER TITLE: A title\n\nCombined newsletter"
-    fake_client.models.generate_content.assert_called_once()
+    fake_client.responses.create.assert_called_once()
 
 
 def test_parse_newsletter_happy_path():

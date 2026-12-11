@@ -6,7 +6,7 @@ import os
 from pydantic import BaseModel
 from sqlalchemy import text
 
-from backend.model_utils import get_neon_client, get_gemini_client
+from backend.model_utils import get_neon_client, get_model_client
 
 chat_prompt = (
     "There are 2 news articles and 1 opinion piece below. In one response, produce a newsletter that "
@@ -22,10 +22,12 @@ chat_prompt = (
     "Then leave one blank line and continue with the articles as instructed. Do not put any other text before this line."
 )
 
-gemini_model = "gemini-2.5-flash"
+MODEL_NAME = "muse-spark-1.3-contributor"
 
 def summariser(articles):
-    client = get_gemini_client()
+    client = get_model_client()
+    if client is None:
+        return None
     if isinstance(articles, (dict, list)):
         articles_text = json.dumps(
             articles,
@@ -37,11 +39,11 @@ def summariser(articles):
     else:
         articles_text = str(articles)
     try:
-        response = client.models.generate_content(
-            model=gemini_model,
-            contents=f"{chat_prompt}\n\n{articles_text}",
+        response = client.responses.create(
+            model=MODEL_NAME,
+            input=f"{chat_prompt}\n\n{articles_text}",
         )
-        return response.text
+        return response.output_text
     except Exception as e:
         print(f"Unable to generate newsletter: {e}")
         return None
@@ -60,7 +62,7 @@ def parse_newsletter(text_value):
                 body_lines = body_lines[1:]
             return parsed_title or "Newsletter", "\n".join(body_lines).strip()
 
-    print("Warning: Missing NEWSLETTER TITLE marker in Gemini output.")
+    print("Warning: Missing NEWSLETTER TITLE marker in model output.")
     return "Newsletter", text_value
 
 def to_database(title, content):

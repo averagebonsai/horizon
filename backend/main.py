@@ -92,10 +92,10 @@ def _run_pipeline(mode, preview, run_cache):
     final_text = summariser(articles)
     if not final_text:
         run_result["step"] = "generate"
-        run_result["error"] = "Unable to generate the Gemini newsletter."
+        run_result["error"] = "Unable to generate the newsletter with Muse Spark."
         return run_result
 
-    run_cache.write_text("gemini-output.txt", final_text)
+    run_cache.write_text("model-output.txt", final_text)
 
     llm_title, body = parse_newsletter(final_text)
     if not body.strip():
@@ -114,7 +114,7 @@ def _run_pipeline(mode, preview, run_cache):
     if mode == "prod":
         try:
             newsletter_id = cache_and_persist_commentary(
-                Commentary(title=full_title, content=body, model="gemini-2.5-flash")
+                Commentary(title=full_title, content=body, model="muse-spark-1.3-contributor")
             )
         except StorageError as e:
             run_result["step"] = "cache-critique"
