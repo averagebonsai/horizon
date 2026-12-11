@@ -31,6 +31,25 @@ def run_pipeline(mode, preview=False):
 def _run_pipeline(mode, preview, run_cache):
     run_result = {"status": "failed", "step": None, "title": None, "mode": mode}
 
+    if mode == "prod":
+        required_environment = (
+            "TINYFISH_API_KEY",
+            "NEON_DATABASE_URL",
+            "REDIS_URL",
+            "MODEL_API_KEY",
+            "RESEND_API_KEY",
+        )
+        missing_environment = [
+            name for name in required_environment if not os.getenv(name)
+        ]
+        if missing_environment:
+            run_result["step"] = "configuration"
+            run_result["error"] = (
+                "Missing required environment variables: "
+                + ", ".join(missing_environment)
+            )
+            return run_result
+
     if mode == "email":
         print("[email] Fetching latest newsletter and first subscriber...")
         title, content = get_latest_newsletter()
@@ -174,4 +193,7 @@ if __name__ == "__main__":
         help="Generate an HTML preview of the newsletter.",
     )
     args = parser.parse_args()
-    print(run_pipeline(args.mode, args.preview))
+    result = run_pipeline(args.mode, args.preview)
+    print(result)
+    if result.get("status") != "ok":
+        raise SystemExit(1)
