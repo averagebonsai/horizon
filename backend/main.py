@@ -160,6 +160,15 @@ def _run_pipeline(mode, preview, run_cache):
             run_result["newsletter_id"] = newsletter_id
             run_result["error"] = str(e)
             return run_result
+        if email_result.get("failed"):
+            return {
+                "status": "partial",
+                "step": "email",
+                "mode": mode,
+                "title": full_title,
+                "newsletter_id": newsletter_id,
+                "email": email_result,
+            }
     else:
         print(f"[{mode}] Skipping email send.")
         email_result = {"skipped": True, "reason": f"mode={mode}"}

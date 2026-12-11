@@ -1,5 +1,6 @@
 import os
 import re
+import time
 
 from backend.model_utils import get_neon_client, get_resend_client
 from sqlalchemy import text
@@ -55,7 +56,8 @@ def send_emails(title, content):
     base_url = (os.getenv("UNSUBSCRIBE_BASE_URL") or "https://example.com").rstrip("/")
     send_result = {"sent": 0, "failed": []}
 
-    for email, unsub_token in get_subscribers():
+    subscribers = get_subscribers()
+    for index, (email, unsub_token) in enumerate(subscribers):
         try:
             unsubscribe_url = f"{base_url}/unsubscribe?token={unsub_token}"
             client.Emails.send(
@@ -72,5 +74,9 @@ def send_emails(title, content):
             send_result["sent"] += 1
         except Exception as e:
             send_result["failed"].append({"email": email, "error": str(e)})
+        finally:
+            if index < len(subscribers) - 1:
+                # Stay below Resend's 10 requests/second limit.
+                time.sleep(0.15)
 
     return send_result
