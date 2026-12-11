@@ -9,6 +9,7 @@ jobs:
   run-newsletter:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    environment: production
     services:
       redis:
         image: redis:7-alpine
