@@ -93,12 +93,18 @@ def get_tinyfish_news() -> list[Article] | None:
 
         headers = {"X-API-Key": tinyfish_api_key, "Content-Type": "application/json"}
         payload = {
-            "url": "https://example.com/task",
+            "url": "https://www.channelnewsasia.com/world",
             "goal": (
-                "Scrape the most pressing 2 articles and 1 opinion piece from the last week "
-                "from CNA, Al Jazeera, CNN and AP. Return exactly 3 non-overlapping pieces. "
-                "Return ONLY a JSON array. Every item must have these keys: title, url, source, "
-                "date (an ISO-8601 date-time or null), and text (the complete, unsummarised article text)."
+                "Find exactly 3 non-overlapping pieces published within the last 7 days: 2 straight-news "
+                "articles and 1 clearly labeled opinion piece, using CNA, Al Jazeera, CNN, or AP. "
+                "Choose pages that load and expose enough text to identify the subject accurately. "
+                "For each piece, collect its headline, canonical URL, publisher, publication date when shown, "
+                "and the article text that is publicly visible. Full text is not required: when a page is "
+                "paywalled, blocked, or only exposes a preview, use the accessible lede or excerpt and do not "
+                "discard the whole batch for that reason. Never invent missing details or claim an excerpt is "
+                "the full article. If one page is inaccessible, choose another eligible piece. "
+                "Return ONLY a JSON array with exactly 3 objects. Each object must have these keys: title, "
+                "url, source, date (an ISO-8601 date-time or null), and text (the available article text or excerpt)."
             ),
         }
 
@@ -117,6 +123,7 @@ def get_tinyfish_news() -> list[Article] | None:
 
         if run_cache := current_run():
             run_cache.write_json("tinyfish-submission.json", {"run_id": run_id})
+        print(f"TinyFish run submitted: {run_id}")
 
         print("Waiting for Tinyfish results...")
         status_url = f"https://agent.tinyfish.ai/v1/runs/{run_id}"
@@ -128,8 +135,23 @@ def get_tinyfish_news() -> list[Article] | None:
             status = status_check.get("status")
             if status == "COMPLETED":
                 raw_result = status_check.get("result")
+                print(
+                    "TinyFish run completed: "
+                    f"steps={status_check.get('num_of_steps', 'unknown')}, "
+                    f"result_type={type(raw_result).__name__}."
+                )
                 if run_cache := current_run():
                     run_cache.write_json("tinyfish-result.json", raw_result)
+                    run_cache.write_json(
+                        "tinyfish-run-summary.json",
+                        {
+                            "run_id": run_id,
+                            "status": status,
+                            "num_of_steps": status_check.get("num_of_steps"),
+                            "error": status_check.get("error"),
+                            "streaming_url_available": bool(status_check.get("streaming_url")),
+                        },
+                    )
                 articles = _parse_tinyfish_result(raw_result)
                 if run_cache := current_run():
                     run_cache.write_json(
