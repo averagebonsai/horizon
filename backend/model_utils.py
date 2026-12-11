@@ -1,5 +1,6 @@
 import os 
 from sqlalchemy import create_engine
+from sqlalchemy.engine import make_url
 from openai import OpenAI
 import resend
 
@@ -20,13 +21,17 @@ def get_tinyfish_client():
         return None
 
 def get_neon_client():
-    try: 
+    try:
         neon_database_url = os.getenv("NEON_DATABASE_URL")
-        engine = create_engine(neon_database_url)
-        return engine 
-    except Exception as e: 
+        if not neon_database_url:
+            raise ValueError("NEON_DATABASE_URL is not set or is empty.")
+        database_url = make_url(neon_database_url)
+        if database_url.drivername in {"postgres", "postgresql"}:
+            database_url = database_url.set(drivername="postgresql+psycopg2")
+        return create_engine(database_url)
+    except Exception as e:
         print(f"Error getting database engine: {e}")
-        return None 
+        return None
 
 def get_model_client():
     """Create a client for Meta Model API (OpenAI-compatible)."""
